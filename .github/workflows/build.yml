@@ -19,11 +19,8 @@ jobs:
 
       - name: Download Buildroot
         run: |
-          HOST="https://buildroot.org"
-          FILE="buildroot-2024.02.3.tar.gz"
-          wget -q "${HOST}/downloads/${FILE}"
-          tar -xzf "${FILE}"
-          mv buildroot-2024.02.3 buildroot
+          REPO="https://github.com"
+          git clone --depth 1 --branch 2024.02.3 "${REPO}" buildroot
 
       - name: Prepare external config
         run: |
@@ -45,5 +42,3 @@ jobs:
         with:
           name: Win98-Pi3BPlus-OS
           path: buildroot/output/images/sdcard.img
-
-

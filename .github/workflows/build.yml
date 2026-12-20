@@ -19,8 +19,10 @@ jobs:
 
       - name: Download Buildroot
         run: |
-          REPO="https://github.com"
-          git clone --depth 1 --branch 2024.02.3 "${REPO}" buildroot
+          HOST="https://github.com"
+          ORG="buildroot"
+          REPO="buildroot.git"
+          git clone --depth 1 --branch 2024.02.3 "${HOST}/${ORG}/${REPO}" buildroot
 
       - name: Prepare external config
         run: |

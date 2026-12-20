@@ -1,0 +1,49 @@
+name: Build Win98 Pi OS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Buildroot dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sed make binutils build-essential gcc g++ bash patch gzip bzip2 perl tar cpio unzip rsync file bc wget python3 git libncurses-dev
+
+      - name: Download Buildroot
+        run: |
+          HOST="https://buildroot.org"
+          FILE="buildroot-2024.02.3.tar.gz"
+          wget -q "${HOST}/downloads/${FILE}"
+          tar -xzf "${FILE}"
+          mv buildroot-2024.02.3 buildroot
+
+      - name: Prepare external config
+        run: |
+          mkdir -p external/configs
+          cp win98pi_defconfig external/configs/
+          cp setup_win98.sh external/
+          chmod +x external/setup_win98.sh
+          echo 'name: WIN98PI' > external/external.desc
+          touch external/Config.in external/external.mk
+
+      - name: Configure and Build OS Image
+        run: |
+          cd buildroot
+          make BR2_EXTERNAL=$GITHUB_WORKSPACE/external win98pi_defconfig
+          make -j$(nproc)
+
+      - name: Upload Finished SD Card Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: Win98-Pi3BPlus-OS
+          path: buildroot/output/images/sdcard.img
+
+

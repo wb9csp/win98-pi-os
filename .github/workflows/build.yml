@@ -26,8 +26,8 @@ jobs:
 
       - name: Prepare external config
         run: |
-          mkdir -p external/configs
-          cp win98pi_defconfig external/configs/
+          mkdir -p external
+          cp win98pi_defconfig external/
           cp setup_win98.sh external/
           chmod +x external/setup_win98.sh
           echo 'name: WIN98PI' > external/external.desc
@@ -36,7 +36,9 @@ jobs:
       - name: Configure and Build OS Image
         run: |
           cd buildroot
-          make BR2_EXTERNAL=$GITHUB_WORKSPACE/external win98pi_defconfig
+          make BR2_EXTERNAL=$GITHUB_WORKSPACE/external raspberrypi3_64_defconfig
+          cat $GITHUB_WORKSPACE/external/win98pi_defconfig >> .config
+          make BR2_EXTERNAL=$GITHUB_WORKSPACE/external olddefconfig
           make -j$(nproc)
 
       - name: Upload Finished SD Card Image

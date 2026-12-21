@@ -51,11 +51,5 @@ exec icewm-session
 EOF
 chmod +x "${TARGET_DIR}/root/.xinitrc"
 
-cat << 'EOF' > "${TARGET_DIR}/etc/profile.d/autostart_gui.sh"
-if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
-  startx
-fi
-EOF
-chmod +x "${TARGET_DIR}/etc/profile.d/autostart_gui.sh"
-
-sed -i 's|^tty1::respawn:/sbin/getty.*|tty1::respawn:/sbin/getty -n -l /bin/sh 38400 tty1|' "${TARGET_DIR}/etc/inittab"
+# Launch Windows 98 GUI directly on HDMI tty1 on boot
+sed -i 's|^tty1::respawn:.*|tty1::respawn:/usr/bin/startx -- :0 vt1|' "${TARGET_DIR}/etc/inittab"

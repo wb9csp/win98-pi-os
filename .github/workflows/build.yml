@@ -24,7 +24,7 @@ jobs:
           REPO="buildroot.git"
           git clone --depth 1 --branch 2024.02.3 "${HOST}/${ORG}/${REPO}" buildroot
 
-      - name: Prepare external config
+      - name: Prepare external config and Pi 3B+ boot files
         run: |
           mkdir -p external
           cp win98pi_defconfig external/
@@ -32,6 +32,8 @@ jobs:
           chmod +x external/setup_win98.sh
           echo 'name: WIN98PI' > external/external.desc
           touch external/Config.in external/external.mk
+          sed -i 's|console=ttyAMA0,115200 ||g' buildroot/board/raspberrypi3-64/cmdline.txt
+          grep -q "vc4-kms-v3d" buildroot/board/raspberrypi3-64/config_3_64bit.txt || echo "dtoverlay=vc4-kms-v3d" >> buildroot/board/raspberrypi3-64/config_3_64bit.txt
 
       - name: Configure and Build OS Image
         run: |

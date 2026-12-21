@@ -2,6 +2,19 @@
 set -e
 TARGET_DIR=$1
 
+mkdir -p "${TARGET_DIR}/etc/network"
+cat << 'EOF' > "${TARGET_DIR}/etc/network/interfaces"
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet dhcp
+
+auto wlan0
+iface wlan0 inet dhcp
+    wpa-conf /etc/wpa_supplicant/wpa_supplicant-wlan0.conf
+EOF
+
 mkdir -p "${TARGET_DIR}/etc/wpa_supplicant"
 cat << 'EOF' > "${TARGET_DIR}/etc/wpa_supplicant/wpa_supplicant-wlan0.conf"
 ctrl_interface=/var/run/wpa_supplicant
@@ -51,5 +64,14 @@ exec icewm-session
 EOF
 chmod +x "${TARGET_DIR}/root/.xinitrc"
 
-# Launch Windows 98 GUI directly on HDMI tty1 on boot
-sed -i 's|^tty1::respawn:.*|tty1::respawn:/usr/bin/startx -- :0 vt1|' "${TARGET_DIR}/etc/inittab"
+cat << 'EOF' > "${TARGET_DIR}/root/.profile"
+export HOME=/root
+export HOSTNAME=win98pi
+if [ -z "$DISPLAY" ] && [ "$(tty)" = "/dev/tty1" ]; then
+    exec startx
+fi
+EOF
+
+grep -v "^tty1::" "${TARGET_DIR}/etc/inittab" > "${TARGET_DIR}/etc/inittab.tmp"
+echo "tty1::respawn:/bin/sh -l" >> "${TARGET_DIR}/etc/inittab.tmp"
+mv "${TARGET_DIR}/etc/inittab.tmp" "${TARGET_DIR}/etc/inittab"
